@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Mini GTA – ULTRA Grafik + YANINDA ARABA + KARA DELİK PORTAL + BOL DMAN + RPG PATLAMA + KRİPTO + BANKA + SİLAH MAĞAZASI</title>
+<style>
+  body { margin:0; background:black; overflow:hidden; font-family:Arial; }
+  canvas { background:#1e1e1e; display:block; }
+  #phone {
+    position:fixed; right:20px; top:20px;
+    width:300px; height:80%; padding:15px; overflow-y:auto;
+    background:linear-gradient(145deg, #111, #222); color:white;
+    border:2px solid #00ffff; border-radius:15px;
+    box-shadow:0 0 30px rgba(0,255,255,0.4), inset 0 0 20px rgba(0,0,0,0.5);
+    display:none; backdrop-filter:blur(10px);
+  }
+  button {
+    margin-top:8px; padding:10px; width:100%;
+    background:linear-gradient(45deg, #333, #555);
+    color:white; border:none; border-radius:8px;
+    cursor:pointer; font-weight:bold;
+    box-shadow:0 4px 10px rgba(0,0,0,0.3);
+    transition:all 0.2s;
+  }
+  button:hover {
+    background:linear-gradient(45deg, #00ffff, #0088ff);
+    box-shadow:0 6px 15px rgba(0,255,255,0.5);
+    transform:translateY(-1px);
+  }
+  button:active { transform:translateY(0); }
+  #cars, #missions, #cryptoApp, #bankApp, #weaponShop { display:none; }
+  .car-btn, .weapon-btn {
+    background:linear-gradient(45deg, #444, #666) !important;
+    margin:5px 0; position:relative; overflow:hidden;
+  }
+  .car-btn::before, .weapon-btn::before {
+    content:attr(data-icon); font-size:20px; position:absolute; left:10px; top:50%; transform:translateY(-50%);
+  }
+  #cars h4, #weaponShop h4 {
+    margin:0 0 15px 0; color:#00ff00;
+    text-shadow:0 0 10px #00ff00; text-align:center;
+  }
+  .price { font-size:12px; color:#00ff00; float:right; margin-top:2px; }
+  .profit { color:#00ff00; }
+  .loss { color:#ff0000; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="phone">
+  <h3 style="text-align:center; margin:0 0 15px 0; color:#00ffff; text-shadow:0 0 10px #00ffff;">📱 TELEFON</h3>
+  <p>❤️ <span id="ph">100</span></p>
+  <p>⭐ <span id="ps">0</span></p>
+  <p>💰 <span id="pm">0</span></p>
+  <p>🔫 <span id="pw">Tabanca</span></p>
+  <p>⚡ <span id="mod">Normal</span></p>
+  <button onclick="saveGame()">💾 KAYDET</button>
+  <button onclick="loadGame()">📂 YÜKLE</button>
+  <button onclick="toggleApp('cars')">🚗 ARABALAR</button>
+  <button onclick="toggleMissions()">📜 GÖREVLER</button>
+  <button onclick="toggleApp('cryptoApp')">₿ KRİPTO</button>
+  <button onclick="toggleApp('bankApp')">🏦 BANKA</button>
+  <button onclick="toggleApp('weaponShop')">🔫 SİLAH MAĞAZASI</button>
+
+  <div id="cars">
+    <h4>🏆 GARAJ</h4>
+    <button class="car-btn" data-icon="🏎️" onclick="spawnMyCar(0)">Lamborghini <span class="price">$800</span></button>
+    <button class="car-btn" data-icon="🏎️" onclick="spawnMyCar(1)">Bugatti <span class="price">$1200</span></button>
+    <button class="car-btn" data-icon="🚓" onclick="spawnMyCar(2)">Polis Arabası <span class="price">$200</span></button>
+    <button class="car-btn" data-icon="🚛" onclick="spawnMyCar(3)">Tank <span class="price">$1500</span></button>
+    <button class="car-btn" data-icon="🛻" onclick="spawnMyCar(4)">Offroad Monster <span class="price">$400</span></button>
+    <button class="car-btn" data-icon="🚁" onclick="spawnMyCar(5)">Helikopter <span class="price">$3000</span></button>
+    <button class="car-btn" data-icon="✈️" onclick="spawnMyCar(6)">Savaş Jeti <span class="price">$6000</span></button>
+    <button class="car-btn" data-icon="🛸" onclick="spawnMyCar(7)">UFO <span class="price">$10000</span></button>
+  </div>
+  <div id="missions">
+  </div>
+
+  <!-- YENİ: KRİPTO UYGULAMASI -->
+  <div id="cryptoApp">
+    <h4 style="color:#00ff00; text-align:center;">₿ KRİPTO MADENCİLİK</h4>
+    <p>Madenlenen: <span id="cryptoCoins">0.0000</span> BTC</p>
+    <p>Güncel Fiyat: $<span id="btcPrice">60000</span></p>
+    <p>Toplam Değer: $<span id="cryptoValue">0</span></p>
+    <p>Kâr/Zarar: <span id="profitLoss" class="profit">$0</span></p>
+    <p>Durum: <span id="miningStatus">KAPALI</span></p>
+    <button onclick="toggleMining()">⛏ Madencilik Başlat/Durdur</button>
+    <p>Kazanç: 0.0005 BTC / 10sn</p>
+    <button onclick="sellAllCrypto()">💰 Hepsini Sat</button>
+  </div>
+
+  <!-- YENİ: BANKA UYGULAMASI -->
+  <div id="bankApp">
+    <h4 style="color:#00aaff; text-align:center;">🏦 BANKA</h4>
+    <p>Hesap Bakiyesi: $<span id="bankBalance">0</span></p>
+    <button onclick="depositAll()">💰 Hepsini Yatır</button>
+    <button onclick="withdrawAll()">💸 Hepsini Çek</button>
+  </div>
+
+  <div id="weaponShop">
+    <h4>🔫 SİLAH MAĞAZASI</h4>
+    <button class="weapon-btn" data-icon="🔫" onclick="buyWeapon(1,0)">Tabanca <span class="price">Ücretsiz</span></button>
+    <button class="weapon-btn" data-icon="🔫" onclick="buyWeapon(2,600)">Keleş <span class="price">$600</span></button>
+    <button class="weapon-btn" data-icon="🚀" onclick="buyWeapon(3,2000)">RPG <span class="price">$2,000</span></button>
+    <button class="weapon-btn" data-icon="🛸" onclick="buyWeapon(4,8000)">Uzaylı Plazma Silahı <span class="price">$8,000</span></button>
+    <button class="weapon-btn" data-icon="🔵" onclick="buyWeapon(5,12000)">Portal Gun <span class="price">$12,000</span></button>
+    <button class="weapon-btn" data-icon="🟣" onclick="buyWeapon(6,18000)">Gravity Gun <span class="price">$18,000</span></button>
+    <button class="weapon-btn" data-icon="⚔️" onclick="buyWeapon(7,25000)">Lazer Kılıcı <span class="price">$25,000</span></button>
+  </div>
+</div>
+
+<script>
+// ORİJİNAL KOD TAMAMEN AYNI KALDI (AŞAĞIDAKİ TÜM KOD DEĞİŞMEDİ)
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+const WORLD = { w: 30000, h: 30000 };
+let cam = { x: 0, y: 0, shake: 0 };
+let keys = {};
+let bullets = [], explosions = [], police = [], npcs = [], fireTrails = [], portals = [], carParticles = [], portalParticles = [], smokeParticles = [], rpgSmoke = [];
+addEventListener("keydown", e => keys[e.code] = true);
+addEventListener("keyup", e => keys[e.code] = false);
+const player = {
+  x: 15000, y: 15000, w: 20, h: 35,
+  baseSpeed: 3.5, health: 100, money: 0,
+  weapon: 1, stars: 0,
+  inCar: false, shooting: false,
+  superSaiyan: false, zeroPressed: false,
+  ePressed: false, fPressed: false, hPressed: false,
+  tPressed: false, rPressed: false,
+  currentCarType: 0
+};
+const modText = document.getElementById("mod");
+const carTypes = [
+  {name:"Lamborghini", price:800, speed:20, w:76, h:32, color:"#ff0000", lightColor:"#ffffff", wheelSize:16},
+  {name:"Bugatti", price:1200, speed:22, w:78, h:30, color:"#0000ff", lightColor:"#ffffff", wheelSize:17},
+  {name:"Polis Arabası", price:200, speed:12, w:68, h:36, color:"#2244aa", lightColor:"#ff0000", wheelSize:14},
+  {name:"Tank", price:1500, speed:8, w:94, h:58, color:"#444444", lightColor:"#ffaa00", wheelSize:24},
+  {name:"Offroad Monster", price:400, speed:14, w:80, h:50, color:"#aa5500", lightColor:"#ffff00", wheelSize:28},
+  {name:"Helikopter", price:3000, speed:25, w:100, h:80, color:"#008800", lightColor:"#ffffff", wheelSize:30},
+  {name:"Savaş Jeti", price:6000, speed:40, w:120, h:50, color:"#666666", lightColor:"#00ffff", wheelSize:20},
+  {name:"UFO", price:10000, speed:45, w:90, h:50, color:"#00ff00", lightColor:"#ff00ff", wheelSize:0}
+];
+let ownedCars = [0];
+let myCar = null;
+const phone = document.getElementById("phone");
+const ph = document.getElementById("ph");
+const ps = document.getElementById("ps");
+const pm = document.getElementById("pm");
+const pw = document.getElementById("pw");
+const carsDiv = document.getElementById("cars");
+const missionsDiv = document.getElementById("missions");
+const roads = [];
+for(let xi = 0; xi < WORLD.w; xi += 1500) {
+  roads.push({x: xi, y: 0, w: 400, h: WORLD.h});
+}
+for(let yi = 0; yi < WORLD.h; yi += 1500) {
+  roads.push({x: 0, y: yi, w: WORLD.w, h: 400});
+}
+const buildings = [];
+for(let i=0; i<500; i++){
+  buildings.push({
+    x: Math.random()*(WORLD.w-600) + 300,
+    y: Math.random()*(WORLD.h-600) + 300,
+    w: 120 + Math.random()*280,
+    h: 120 + Math.random()*280,
+    color: `hsl(${200 + Math.random()*60}, 40%, ${25 + Math.random()*25}%)`,
+    roof: `hsl(${Math.random()*30 + 10}, 30%, ${20 + Math.random()*15}%)`
+  });
+}
+for(let i=0; i<300; i++){
+  npcs.push({
+    x: Math.random()*WORLD.w,
+    y: Math.random()*WORLD.h,
+    dir: Math.random()*Math.PI*2,
+    speed: 0.7 + Math.random()*0.5,
+    color: `hsl(${Math.random()*360}, 70%, ${55 + Math.random()*15}%)`,
+    hat: Math.random() > 0.7,
+    moneyDrop: 80 + Math.floor(Math.random()*140)
+  });
+}
+let missions = [
+  {id: 0, name: "10 NPC Öldür", reward: 500, progress: 0, target: 10, type: "kill_npc", completed: false},
+  {id: 1, name: "5 Polis Öldür", reward: 1000, progress: 0, target: 5, type: "kill_police", completed: false},
+  {id: 2, name: "20 NPC Öldür", reward: 1000, progress: 0, target: 20, type: "kill_npc", completed: false},
+  {id: 3, name: "10 Polis Öldür", reward: 2000, progress: 0, target: 10, type: "kill_police", completed: false}
+];
+const weaponNames = ["","Tabanca","Keleş","RPG","Uzaylı Plazma","Portal Gun","Gravity Gun","Lazer Kılıcı"];
+function throwPortal(){
+  const portalX = player.x + 450;
+  const portalY = player.y;
+  for(let i = 0; i < 250; i++){
+    const angle = Math.random() * Math.PI * 2;
+    const force = 20 + Math.random() * 40;
+    portalParticles.push({
+      x: portalX,
+      y: portalY,
+      vx: Math.cos(angle) * force,
+      vy: Math.sin(angle) * force,
+      life: 80 + Math.random() * 80,
+      size: Math.random() * 12 + 6,
+      color: `hsl(${200 + Math.random() * 60}, 100%, ${60 + Math.random() * 30}%)`
+    });
+  }
+  portals.push({
+    x: portalX,
+    y: portalY,
+    life: 600,
+    radius: 0,
+    maxRadius: 100,
+    spin: 0,
+    eventHorizon: 22
+  });
+  cam.shake += 15;
+}
+function teleport(){
+  if(portals.length === 0) return;
+  const p = portals.shift();
+  for(let i = 0; i < 350; i++){
+    const angle = Math.random() * Math.PI * 2;
+    const force = 30 + Math.random() * 50;
+    portalParticles.push({
+      x: player.x,
+      y: player.y,
+      vx: Math.cos(angle) * force,
+      vy: Math.sin(angle) * force,
+      life: 100 + Math.random() * 60,
+      size: Math.random() * 15 + 8,
+      color: `hsl(${210 + Math.random() * 60}, 100%, ${70 + Math.random() * 20}%)`
+    });
+  }
+  player.x = p.x;
+  player.y = p.y;
+  if(myCar){
+    myCar.x = player.x + 80;
+    myCar.y = player.y;
+  }
+  cam.shake = 30;
+}
+function shoot(){
+  let dmg = player.weapon >= 4 ? 200 : player.weapon === 3 ? 100 : player.weapon === 2 ? 40 : 20;
+  let spd = player.weapon === 3 ? 7 : 12;
+  let type = player.weapon === 3 ? "rpg" : "normal";
+  let w = player.weapon === 3 ? 18 : 8;
+  let h = player.weapon === 3 ? 32 : 15;
+  const bullet = {
+    x: player.x + player.w/2 - w/2,
+    y: player.y,
+    w: w, h: h,
+    dy: -spd, dmg, type,
+    trail: []
+  };
+  bullets.push(bullet);
+  if(type === "rpg"){
+    rpgSmoke.push({x: bullet.x + w/2, y: bullet.y + h, bullet});
+  }
+}
+function createExplosion(x, y, color = "orange"){
+  explosions.push({
+    x, y, r: 0, maxR: color === "orange" ? 250 : 160, color,
+    particles: []
+  });
+  const count = color === "orange" ? 180 : 60;
+  for(let i=0; i<count; i++){
+    const speed = Math.random()*60 + 30;
+    const angle = Math.random()*Math.PI*2;
+    explosions[explosions.length-1].particles.push({
+      x, y,
+      vx: Math.cos(angle)*speed,
+      vy: Math.sin(angle)*speed,
+      life: 70 + Math.random()*80,
+      size: Math.random()*14 + 6,
+      color: color === "orange" ? "#ff6600" : "#00ffff"
+    });
+  }
+  cam.shake += color === "orange" ? 25 : 10;
+}
+function spawnMyCar(typeIndex){
+  if(!ownedCars.includes(typeIndex)){
+    if(player.money >= carTypes[typeIndex].price){
+      player.money -= carTypes[typeIndex].price;
+      ownedCars.push(typeIndex);
+    } else {
+      alert("❌ Yeterli para yok!");
+      return;
+    }
+  }
+ 
+  player.currentCarType = typeIndex;
+  const ct = carTypes[typeIndex];
+ 
+  myCar = {
+    x: player.x + 80,
+    y: player.y,
+    type: typeIndex,
+    w: ct.w, h: ct.h, speed: ct.speed,
+    color: ct.color, lightColor: ct.lightColor,
+    lights: false, vx:0, vy:0, angle:0, wheelAngle:0,
+    followDist: 85
+  };
+ 
+  alert(`✅ ${ct.name} YANINA GELDİ! F ile bin!`);
+}
+function saveGame(){
+  const data = {
+    x:player.x, y:player.y, health:player.health, stars:player.stars, money:player.money,
+    weapon:player.weapon, super:player.superSaiyan,
+    ownedCars: ownedCars, currentCarType: player.currentCarType,
+    missions: missions.map(m => ({id:m.id, progress:m.progress, completed:m.completed}))
+  };
+  localStorage.setItem("miniGtaSave", JSON.stringify(data));
+  alert("💾 KAYDEDİLDİ!");
+}
+function loadGame(){
+  const saved = localStorage.getItem("miniGtaSave");
+  if(saved){
+    const d = JSON.parse(saved);
+    player.x = d.x; player.y = d.y;
+    player.health = d.health; player.stars = d.stars; player.money = d.money || 0;
+    player.weapon = d.weapon;
+    player.superSaiyan = d.super || false;
+    ownedCars = d.ownedCars || [0];
+    player.currentCarType = d.currentCarType || 0;
+    if(d.missions) {
+      missions.forEach(m => {
+        const sd = d.missions.find(s => s.id === m.id);
+        if(sd) {
+          m.progress = sd.progress;
+          m.completed = sd.completed;
+        }
+      });
+    }
+    spawnMyCar(player.currentCarType);
+    if(player.superSaiyan) player.health = 1000000;
+    modText.innerText = player.superSaiyan ? "⚡SUPER SAIYAN⚡" : "Normal";
+    alert("📂 YÜKLENDİ!");
+  }
+}
+function toggleMissions(){
+  const display = missionsDiv.style.display === "block" ? "none" : "block";
+  missionsDiv.style.display = display;
+  if(display === "block") updateMissionsDiv();
+}
+function updateMissionsDiv(){
+  let html = '<h4>🛡️ GÖREVLER</h4>';
+  missions.forEach(m => {
+    const status = m.completed ? "✅ Tamamlandı" : `${m.progress}/${m.target}`;
+    html += `<p>${m.name} - ${status} - Ödül: ${m.reward}💰</p>`;
+  });
+  missionsDiv.innerHTML = html;
+}
+function spawnPolice(){
+  const angle = Math.random()*Math.PI*2;
+  police.push({
+    x: player.x + Math.cos(angle)*800,
+    y: player.y + Math.sin(angle)*800,
+    hp: 150, maxHp: 150,
+    vx: 0, vy: 0, anger: 0,
+    color: `hsl(${200 + Math.random()*20}, 60%, 50%)`
+  });
+}
+function hit(a,b){
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function kamehameha(){
+  bullets.push({
+    x: player.x - 50,
+    y: player.y - 250,
+    w: 120, h: 700,
+    dy: -35, dmg: 999999, type: "lazer",
+    trail: []
+  });
+}
+function toggleSuperSaiyan(){
+  player.superSaiyan = !player.superSaiyan;
+  player.health = player.superSaiyan ? 1000000 : 100;
+  modText.innerText = player.superSaiyan ? "⚡SUPER SAIYAN⚡" : "Normal";
+  cam.shake = 15;
+}
+function punchPolice(){
+  police.forEach(p => {
+    if(Math.hypot(p.x - player.x, p.y - player.y) < 90){
+      p.vx = (p.x - player.x > 0 ? 30 : -30);
+      p.vy = -35;
+      p.hp -= 80;
+      cam.shake += 5;
+    }
+  });
+}
+// UPDATE
+function update(){
+  let speed = player.baseSpeed;
+  if(keys["ShiftLeft"] || keys["ShiftRight"]) speed *= 2;
+  if(player.superSaiyan) speed = 45;
+  let moveX = 0, moveY = 0;
+  if(keys["KeyW"] || keys["ArrowUp"]) moveY -= speed;
+  if(keys["KeyS"] || keys["ArrowDown"]) moveY += speed;
+  if(keys["KeyA"] || keys["ArrowLeft"]) moveX -= speed;
+  if(keys["KeyD"] || keys["ArrowRight"]) moveX += speed;
+  player.x += moveX;
+  player.y += moveY;
+  if(keys["Digit0"] && !player.zeroPressed){ toggleSuperSaiyan(); player.zeroPressed = true; }
+  if(!keys["Digit0"]) player.zeroPressed = false;
+  if(keys["KeyQ"] && player.superSaiyan && Math.random()<0.3) kamehameha();
+  if(keys["KeyT"] && !player.tPressed){ throwPortal(); player.tPressed = true; }
+  if(!keys["KeyT"]) player.tPressed = false;
+  if(keys["KeyR"] && !player.rPressed){ teleport(); player.rPressed = true; }
+  if(!keys["KeyR"]) player.rPressed = false;
+  if(keys["Space"] && !player.shooting){
+    shoot();
+    if(player.superSaiyan) punchPolice();
+    player.shooting = true;
+  }
+  if(!keys["Space"]) player.shooting = false;
+  if(keys["KeyE"] && !player.ePressed){
+    phone.style.display = phone.style.display==="block" ? "none" : "block";
+    document.querySelectorAll('#phone > div[id]').forEach(d => d.style.display = 'none');
+    player.ePressed = true;
+  }
+  if(!keys["KeyE"]) player.ePressed = false;
+  if(keys["KeyF"] && !player.fPressed){
+    player.inCar = !player.inCar;
+    player.fPressed = true;
+  }
+  if(!keys["KeyF"]) player.fPressed = false;
+  if(myCar){
+    const ct = carTypes[myCar.type];
+   
+    if(player.inCar){
+      let carMoveX = 0, carMoveY = 0;
+      if(keys["KeyW"] || keys["ArrowUp"]) carMoveY -= ct.speed;
+      if(keys["KeyS"] || keys["ArrowDown"]) carMoveY += ct.speed;
+      if(keys["KeyA"] || keys["ArrowLeft"]) carMoveX -= ct.speed * 0.8;
+      if(keys["KeyD"] || keys["ArrowRight"]) carMoveX += ct.speed * 0.8;
+     
+      myCar.x += carMoveX;
+      myCar.y += carMoveY;
+     
+      myCar.vx = carMoveX * 0.4 + myCar.vx * 0.6;
+      myCar.vy = carMoveY * 0.4 + myCar.vy * 0.6;
+      myCar.x += myCar.vx;
+      myCar.y += myCar.vy;
+     
+      player.x = myCar.x;
+      player.y = myCar.y - 10;
+     
+      myCar.wheelAngle = carMoveX * 0.04;
+     
+      if(Math.random() < 0.6){
+        const backX = myCar.x + (carMoveX > 0 ? -myCar.w/2 - 10 : myCar.w/2 + 10);
+        for(let j = 0; j < 2; j++){
+          carParticles.push({
+            x: backX + (Math.random()-0.5)*30,
+            y: myCar.y + myCar.h/2 + (Math.random()-0.5)*10,
+            vx: (Math.random()-0.5)*6 - myCar.vx*0.6,
+            vy: 4 + Math.random()*6,
+            life: 60 + Math.random()*60,
+            size: Math.random()*10 + 6,
+            color: "#555555"
+          });
+          smokeParticles.push({
+            x: backX + (Math.random()-0.5)*20,
+            y: myCar.y + myCar.h/2,
+            vx: (Math.random()-0.5)*4 - myCar.vx*0.4,
+            vy: -2 + Math.random()*4,
+            life: 100 + Math.random()*80,
+            size: Math.random()*16 + 10,
+            color: "rgba(120,120,120,0.7)"
+          });
+        }
+      }
+    } else {
+      const dx = player.x + 85 - myCar.x;
+      const dy = player.y - myCar.y;
+      const dist = Math.hypot(dx, dy);
+     
+      if(dist > myCar.followDist){
+        myCar.x += (dx/dist) * 3;
+        myCar.y += (dy/dist) * 3;
+      }
+    }
+   
+    if(keys["KeyH"] && !player.hPressed){
+      myCar.lights = !myCar.lights;
+      player.hPressed = true;
+    }
+    if(!keys["KeyH"]) player.hPressed = false;
+  }
+  if(keys["Digit1"]) player.weapon = 1;
+  if(keys["Digit2"]) player.weapon = 2;
+  if(keys["Digit3"]) player.weapon = 3;
+  bullets.forEach(b => {
+    b.y += b.dy;
+    if(Math.random()<0.8) b.trail.push({x:b.x+b.w/2, y:b.y});
+    if(b.trail.length>10) b.trail.shift();
+  });
+  bullets = bullets.filter(b => b.y > -200 && b.y < WORLD.h + 200);
+  rpgSmoke = rpgSmoke.filter(s => {
+    if(s.bullet && bullets.includes(s.bullet)){
+      for(let i=0; i<4; i++){
+        smokeParticles.push({
+          x: s.x + (Math.random()-0.5)*20,
+          y: s.y,
+          vx: (Math.random()-0.5)*8,
+          vy: 3 + Math.random()*5,
+          life: 70 + Math.random()*50,
+          size: Math.random()*14 + 8,
+          color: "rgba(180,180,180,0.8)"
+        });
+      }
+      s.x += s.bullet.vx || 0;
+      s.y += s.bullet.dy;
+      return true;
+    }
+    return false;
+  });
+  npcs.forEach(n => {
+    n.x += Math.cos(n.dir) * n.speed;
+    n.y += Math.sin(n.dir) * n.speed;
+    if(Math.random() < 0.01) n.dir += (Math.random()-0.5)*0.5;
+    if(n.x<50 || n.x>WORLD.w-50 || n.y<50 || n.y>WORLD.h-50){
+      n.dir = Math.random()*Math.PI*2;
+    }
+  });
+  let policeNear = 0;
+  police.forEach((p, i) => {
+    if(p.hp <= 0){
+      createExplosion(p.x, p.y, "blue");
+      police.splice(i, 1);
+      player.stars++;
+      missions.forEach(m => {
+        if(!m.completed && m.type === "kill_police") {
+          m.progress++;
+          if(m.progress >= m.target) {
+            m.completed = true;
+            player.money += m.reward;
+            alert(`Görev Tamam: ${m.name}! +${m.reward}💰`);
+          }
+        }
+      });
+      return;
+    }
+   
+    if(p.vx){
+      p.x += p.vx*0.9;
+      p.y += p.vy*0.9;
+      p.vy += 1.2;
+      p.vx *= 0.98;
+      if(p.vy > 0 && p.y > player.y - 100) p.vx = p.vy = 0;
+    } else {
+      const dx = player.x - p.x;
+      const dy = player.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      policeNear++;
+     
+      if(dist > 60){
+        p.x += (dx/dist) * (2.8 + p.anger*0.2);
+        p.y += (dy/dist) * (2.8 + p.anger*0.2);
+        if(dist < 500) p.anger = Math.min(3, p.anger + 0.01);
+      } else if(!player.superSaiyan){
+        player.health -= 0.5;
+        cam.shake += 1;
+      }
+    }
+  });
+  if(policeNear > player.stars * 2){
+    player.stars = Math.max(0, player.stars - 1);
+    cam.shake += 8;
+  }
+  bullets.forEach((b, bi) => {
+    npcs.forEach((n, ni) => {
+      if(hit(b, {x:n.x-10, y:n.y-10, w:20, h:30})){
+        bullets.splice(bi, 1);
+        createExplosion(n.x, n.y);
+        npcs.splice(ni, 1);
+        player.stars++;
+        spawnPolice();
+        missions.forEach(m => {
+          if(!m.completed && m.type === "kill_npc") {
+            m.progress++;
+            if(m.progress >= m.target) {
+              m.completed = true;
+              player.money += m.reward;
+              alert(`Görev Tamam: ${m.name}! +${m.reward}💰`);
+            }
+          }
+        });
+      }
+    });
+    police.forEach((p, pi) => {
+      if(hit(b, {x:p.x-12, y:p.y-17, w:25, h:35})){
+        p.hp -= b.dmg;
+        if(b.type === "rpg" || b.type === "lazer"){
+          createExplosion(p.x, p.y, b.type === "lazer" ? "cyan" : "orange");
+        }
+        bullets.splice(bi, 1);
+      }
+    });
+  });
+  explosions.forEach((e, ei) => {
+    e.r += 14;
+    if(e.r > e.maxR) {
+      explosions.splice(ei, 1);
+      return;
+    }
+    e.particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.6;
+      p.life--;
+      p.vx *= 0.98;
+    });
+    e.particles = e.particles.filter(p => p.life > 0);
+  });
+  if(player.superSaiyan && Math.random() < 0.8){
+    fireTrails.push({
+      x: player.x + (Math.random()-0.5)*30,
+      y: player.y + player.h + 10,
+      vx: (Math.random()-0.5)*8,
+      vy: 2 + Math.random()*4,
+      life: 35 + Math.random()*25,
+      size: Math.random()*12 + 6,
+      color: `hsl(${15 + Math.random()*15}, 100%, ${50 + Math.random()*30}%)`
+    });
+  }
+  fireTrails.forEach((f,i) => {
+    f.x += f.vx;
+    f.y += f.vy;
+    f.vy += 0.3;
+    f.life--;
+    f.vx *= 0.95;
+    if(f.life <= 0) fireTrails.splice(i,1);
+  });
+  carParticles.forEach((p,i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.2;
+    p.life--;
+    p.vx *= 0.96;
+    if(p.life <= 0) carParticles.splice(i,1);
+  });
+  portals.forEach((p, i) => {
+    p.life--;
+    p.spin += 0.08;
+    p.radius = Math.min(p.maxRadius, p.radius + 1.5);
+    if(Math.random() < 0.95){
+      const ang = Math.random() * Math.PI * 2;
+      for(let j=0; j<3; j++){
+        portalParticles.push({
+          x: p.x + Math.cos(ang) * (p.radius + 15),
+          y: p.y + Math.sin(ang) * (p.radius + 15),
+          vx: -Math.cos(ang) * 10,
+          vy: -Math.sin(ang) * 10,
+          life: 80,
+          size: Math.random() * 10 + 5,
+          color: `hsl(${200 + Math.random() * 60}, 100%, ${60 + Math.random() * 30}%)`
+        });
+      }
+    }
+    if(p.life <= 0) portals.splice(i, 1);
+  });
+  portalParticles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.15;
+    p.life--;
+    if(p.life <= 0) portalParticles.splice(i, 1);
+  });
+  smokeParticles.forEach((p,i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.08;
+    p.vx *= 0.97;
+    p.life--;
+    if(p.life <= 0) smokeParticles.splice(i,1);
+  });
+  cam.shake *= 0.94;
+  cam.x = player.x - canvas.width/2 + (Math.random()-0.5)*cam.shake*0.3;
+  cam.y = player.y - canvas.height/2 + (Math.random()-0.5)*cam.shake*0.3;
+  player.x = Math.max(50, Math.min(WORLD.w-50, player.x));
+  player.y = Math.max(50, Math.min(WORLD.h-50, player.y));
+  if(myCar){
+    myCar.x = Math.max(50, Math.min(WORLD.w-50, myCar.x));
+    myCar.y = Math.max(50, Math.min(WORLD.h-50, myCar.y));
+  }
+  if(player.health <= 0 && !player.superSaiyan){
+    alert("💀 ÖLDÜN! Final Skor: ★" + player.stars);
+    localStorage.removeItem("miniGtaSave");
+    location.reload();
+  }
+  ph.innerText = Math.floor(player.health).toLocaleString();
+  ps.innerText = "★".repeat(player.stars);
+  pm.innerText = player.money.toLocaleString();
+  pw.innerText = weaponNames[player.weapon] || "Tabanca";
+}
+// DRAW
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const cx = cam.x, cy = cam.y;
+ 
+  const grad = ctx.createLinearGradient(0,0,0,WORLD.h);
+  grad.addColorStop(0, "#2d2d2d");
+  grad.addColorStop(0.5, "#1f1f1f");
+  grad.addColorStop(1, "#151515");
+  ctx.fillStyle = grad;
+  ctx.fillRect(-cx, -cy, WORLD.w, WORLD.h);
+ 
+  ctx.fillStyle = "#3d3d3d";
+  roads.forEach(r => {
+    ctx.fillRect(r.x-cx, r.y-cy, r.w, r.h);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 5;
+    ctx.setLineDash([25,25]);
+    ctx.beginPath();
+    ctx.moveTo(r.x-cx + r.w/2, r.y-cy);
+    ctx.lineTo(r.x-cx + r.w/2, r.y-cy + r.h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "#666";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(r.x-cx, r.y-cy, r.w, r.h);
+  });
+ 
+  buildings.forEach(b => {
+    ctx.fillStyle = b.color;
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 20;
+    ctx.fillRect(b.x-cx, b.y-cy, b.w, b.h);
+    ctx.fillStyle = b.roof;
+    ctx.fillRect(b.x-cx, b.y-cy - 15, b.w, 20);
+    ctx.shadowBlur = 0;
+   
+    ctx.fillStyle = "rgba(0,220,255,0.4)";
+    for(let px=15; px<b.w-15; px+=45){
+      for(let py=25; py<b.h-25; py+=42){
+        if(Math.random()<0.7){
+          const winGrad = ctx.createLinearGradient(0,0,0,25);
+          winGrad.addColorStop(0, "rgba(100,255,255,0.8)");
+          winGrad.addColorStop(1, "rgba(0,100,200,0.3)");
+          ctx.fillStyle = winGrad;
+          ctx.shadowColor = "#00ffff";
+          ctx.shadowBlur = 8;
+          ctx.fillRect(b.x+px-cx+3, b.y+py-cy+5, 32, 28);
+        }
+      }
+    }
+    ctx.shadowBlur = 0;
+  });
+  smokeParticles.forEach(p => {
+    const alpha = p.life / 150;
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.fillStyle = p.color;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = "#888";
+    ctx.beginPath();
+    ctx.arc(p.x - cx, p.y - cy, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  portals.forEach(p => {
+    ctx.save();
+    ctx.translate(p.x - cx, p.y - cy);
+    ctx.rotate(p.spin);
+    const pulse = 1 + Math.sin(Date.now() * 0.01) * 0.15;
+    ctx.fillStyle = "#000";
+    ctx.shadowColor = "#00ffff";
+    ctx.shadowBlur = 70 * pulse;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.eventHorizon * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 5;
+    ctx.shadowBlur = 50;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.eventHorizon * 2.3, 0, Math.PI * 2);
+    ctx.stroke();
+    const diskGrad = ctx.createRadialGradient(0, 0, p.eventHorizon, 0, 0, p.radius);
+    diskGrad.addColorStop(0, "rgba(0,255,255,0)");
+    diskGrad.addColorStop(0.4, "rgba(0,255,255,0.7)");
+    diskGrad.addColorStop(0.7, "rgba(100,200,255,0.5)");
+    diskGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = diskGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+  portalParticles.forEach(p => {
+    const alpha = p.life / 120;
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x - cx, p.y - cy, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  if(myCar){
+    ctx.save();
+    ctx.translate(myCar.x-cx, myCar.y-cy);
+    ctx.rotate(myCar.angle);
+    const ct = carTypes[myCar.type];
+   
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.beginPath();
+    ctx.ellipse(0, ct.h/2 + 15, ct.w/2 + 20, 30, 0, 0, Math.PI*2);
+    ctx.fill();
+   
+    const bodyGrad = ctx.createLinearGradient(-ct.w/2, -ct.h/2, ct.w/2, ct.h/2);
+    bodyGrad.addColorStop(0, ct.color);
+    bodyGrad.addColorStop(0.3, `${ct.color}ff`);
+    bodyGrad.addColorStop(0.5, "#ffffff44");
+    bodyGrad.addColorStop(0.7, `${ct.color}ff`);
+    bodyGrad.addColorStop(1, ct.color);
+    ctx.fillStyle = bodyGrad;
+    ctx.shadowColor = ct.color;
+    ctx.shadowBlur = 50;
+    ctx.roundRect(-ct.w/2, -ct.h/2, ct.w, ct.h, 16);
+    ctx.fill();
+   
+    const glassGrad = ctx.createLinearGradient(0,-ct.h/2,0,ct.h/2);
+    glassGrad.addColorStop(0, "rgba(150,200,255,0.6)");
+    glassGrad.addColorStop(1, "rgba(30,60,120,0.8)");
+    ctx.fillStyle = glassGrad;
+    ctx.roundRect(-ct.w/2 + 16, -ct.h/2 + 12, ct.w - 32, ct.h * 0.45, 12);
+    ctx.fill();
+   
+    ctx.fillStyle = "#111";
+    ctx.shadowBlur = 25;
+    const wheels = [[-ct.w/2 + 24, ct.h/2 - 8], [ct.w/2 - 24, ct.h/2 - 8]];
+    wheels.forEach(w => {
+      ctx.beginPath(); ctx.arc(w[0], w[1], ct.wheelSize/2, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#666";
+      ctx.beginPath(); ctx.arc(w[0], w[1], ct.wheelSize/2 * 0.7, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#aaa";
+      ctx.lineWidth = 3;
+      for(let i=0;i<8;i++){
+        const a = i/8*Math.PI*2;
+        ctx.beginPath(); ctx.moveTo(w[0], w[1]); ctx.lineTo(w[0]+Math.cos(a)*ct.wheelSize/2*0.7, w[1]+Math.sin(a)*ct.wheelSize/2*0.7); ctx.stroke();
+      }
+    });
+   
+    ctx.restore();
+    ctx.shadowBlur = 0;
+   
+    if(myCar.lights){
+      const lightGrad = ctx.createRadialGradient(myCar.x-cx, myCar.y-cy-10, 0, myCar.x-cx, myCar.y-cy-10, 700);
+      lightGrad.addColorStop(0, `${ct.lightColor}ff`);
+      lightGrad.addColorStop(0.2, `${ct.lightColor}cc`);
+      lightGrad.addColorStop(0.5, `${ct.lightColor}66`);
+      lightGrad.addColorStop(1, "transparent");
+      ctx.fillStyle = lightGrad;
+      ctx.fillRect(myCar.x-cx-500, myCar.y-cy-120, 1000, 240);
+    }
+  }
+  carParticles.forEach(p => {
+    const alpha = p.life / 100;
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = "#888";
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = "#666";
+    ctx.beginPath();
+    ctx.arc(p.x-cx, p.y-cy, p.size, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  explosions.forEach(e => {
+    const alpha = 1 - e.r / e.maxR;
+    ctx.globalAlpha = alpha * 0.9;
+    const glowGrad = ctx.createRadialGradient(e.x-cx, e.y-cy, 0, e.x-cx, e.y-cy, e.r);
+    glowGrad.addColorStop(0, e.color === "orange" ? "#ffff00" : "#00ffff");
+    glowGrad.addColorStop(0.4, e.color === "orange" ? "#ff8800" : "#0088ff");
+    glowGrad.addColorStop(1, "transparent");
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(e.x-cx, e.y-cy, e.r * 1.5, 0, Math.PI*2);
+    ctx.fill();
+    e.particles.forEach(p => {
+      ctx.globalAlpha = p.life / 120;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 25;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x-cx, p.y-cy, p.size, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  });
+  npcs.forEach(n => {
+    ctx.save();
+    ctx.translate(n.x-cx+12, n.y-cy+18);
+    ctx.rotate(n.dir);
+    ctx.fillStyle = n.color;
+    ctx.shadowColor = n.color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 11, 16, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(-3, -10, 2, 0, Math.PI*2);
+    ctx.arc(3, -10, 2, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    ctx.shadowBlur = 0;
+  });
+  police.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 15;
+    ctx.fillRect(p.x-cx, p.y-cy, 25, 35);
+   
+    const sirenTime = Date.now() * 0.008 + p.x;
+    const sirenColor = Math.sin(sirenTime) > 0 ? "#ff4444" : "#4444ff";
+    ctx.fillStyle = sirenColor;
+    ctx.shadowColor = sirenColor;
+    ctx.shadowBlur = 12;
+    ctx.fillRect(p.x-cx+3, p.y-cy-12, 8, 8);
+    ctx.fillRect(p.x-cx+14, p.y-cy-12, 8, 8);
+    ctx.shadowBlur = 0;
+   
+    const barW = 28;
+    ctx.fillStyle = "#222";
+    ctx.fillRect(p.x-cx-2, p.y-cy-22, barW, 8);
+    ctx.fillStyle = `rgba(255,0,0,0.8)`;
+    ctx.fillRect(p.x-cx, p.y-cy-20, barW * (p.hp / p.maxHp), 6);
+  });
+  ctx.shadowColor = player.superSaiyan ? "#ffff00" : "#00ff88";
+  ctx.shadowBlur = player.superSaiyan ? 30 : 12;
+  ctx.fillStyle = player.superSaiyan ? "#ffff44" : "#00ff44";
+  if(!player.inCar){
+    ctx.save();
+    ctx.translate(player.x-cx+10, player.y-cy+20);
+    if(player.superSaiyan) ctx.rotate(Math.sin(Date.now()*0.02)*0.1);
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.shadowBlur = 0;
+  fireTrails.forEach(f => {
+    ctx.shadowColor = f.color;
+    ctx.shadowBlur = 15;
+    ctx.globalAlpha = f.life / 60;
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.arc(f.x-cx, f.y-cy, f.size, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  bullets.forEach(b => {
+    b.trail.forEach((t,i) => {
+      ctx.globalAlpha = i / b.trail.length * 0.6;
+      ctx.fillStyle = b.type === "lazer" ? "rgba(0,255,255,0.8)" :
+                     b.type === "rpg" ? "rgba(255,150,0,0.7)" : "rgba(255,255,0,0.6)";
+      ctx.fillRect(t.x-cx-2, t.y-cy-2, 4, 4);
+    });
+    ctx.shadowColor = b.type === "lazer" ? "#00ffff" :
+                     b.type === "rpg" ? "#ff8800" : "#ffff00";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = b.type === "lazer" ? "#00ffff" :
+                   b.type === "rpg" ? "#ff8800" : "#ffff00";
+    ctx.fillRect(b.x-cx, b.y-cy, b.w, b.h);
+  });
+  ctx.shadowBlur = 0;
+  const uiGrad = ctx.createLinearGradient(0,0,0,200);
+  uiGrad.addColorStop(0, "rgba(0,0,0,0.9)");
+  uiGrad.addColorStop(1, "rgba(0,50,100,0.8)");
+  ctx.fillStyle = uiGrad;
+  ctx.shadowColor = "rgba(0,255,255,0.5)";
+  ctx.shadowBlur = 15;
+  ctx.fillRect(25, 25, 320, 220);
+  ctx.shadowBlur = 0;
+ 
+  ctx.fillStyle = "white";
+  ctx.font = "bold 24px Arial";
+  ctx.fillText("❤️ CAN: " + ph.innerText, 45, 55);
+  ctx.fillText("⭐ YILDIZ: " + ps.innerText, 45, 95);
+  ctx.fillStyle = "#00ff88";
+  ctx.fillText("🔫 " + pw.innerText, 45, 135);
+ 
+  ctx.font = "20px Arial";
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.fillText("F = ARABA BIN/ÇIK", 45, 170);
+  ctx.fillText("H = FAR AÇ/KAPA", 45, 200);
+  ctx.fillText("T=Portal R=Işınlan | 0=SSJ", 45, 230);
+ 
+  if(player.inCar){
+    ctx.fillStyle = "#ffff00";
+    ctx.font = "bold 28px Arial";
+    ctx.shadowColor = "#ffff00";
+    ctx.shadowBlur = 20;
+    ctx.fillText("🚗 ARABADASIN!", canvas.width/2 - 120, canvas.height/2);
+    ctx.shadowBlur = 0;
+  }
+ 
+  if(player.superSaiyan){
+    ctx.fillStyle = "rgba(255,255,0,0.9)";
+    ctx.shadowColor = "#ffff00";
+    ctx.shadowBlur = 25;
+    ctx.font = "bold 36px Arial";
+    ctx.fillText("⚡ SUPER SAIYAN ⚡", canvas.width/2 - 180, 60);
+    ctx.shadowBlur = 0;
+  }
+ 
+  if(myCar && !player.inCar){
+    ctx.fillStyle = "#00ff88";
+    ctx.font = "bold 22px Arial";
+    ctx.fillText("🚗 Yanında: " + carTypes[myCar.type].name, 45, 260);
+  }
+  ctx.fillStyle = "white";
+  ctx.font = "bold 24px Arial";
+  ctx.fillText("💰 " + player.money.toLocaleString(), canvas.width - 200, 40);
+  ctx.save();
+  const mx = canvas.width - 150;
+  const my = 150;
+  const mr = 100;
+  ctx.beginPath();
+  ctx.arc(mx, my, mr, 0, Math.PI * 2);
+  ctx.clip();
+  const scale = mr * 2 / WORLD.w;
+  ctx.translate(mx, my);
+  ctx.scale(scale, scale);
+  ctx.translate(-WORLD.w / 2, -WORLD.h / 2);
+  ctx.fillStyle = "#1e1e1e";
+  ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  ctx.fillStyle = "#3d3d3d";
+  roads.forEach(r => {
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+  });
+  buildings.forEach(b => {
+    ctx.fillStyle = b.color;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+  });
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, 1000, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+ctx.roundRect = function(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+};
+setTimeout(() => spawnMyCar(0), 500);
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+
+// === YENİ EKLEMELER (KRİPTO + BANKA) - ORİJİNAL KOD DEĞİŞMEDİ ===
+let cryptoCoins = 0;
+let btcPrice = 60000;
+let initialBtcPrice = 60000;
+let lastMineTime = Date.now();
+let lastPriceUpdate = Date.now();
+let miningActive = false;
+let bankBalance = 0;
+let lastBankTime = Date.now();
+
+function toggleApp(app) {
+  document.querySelectorAll('#phone > div[id]').forEach(d => d.style.display = 'none');
+  document.getElementById(app).style.display = 'block';
+  if(app === 'cryptoApp') updateCryptoUI();
+}
+function buyWeapon(weaponId, price) {
+  if(player.weapon >= weaponId) { alert("Bu silah veya daha iyisi zaten sende!"); return; }
+  if(player.money >= price || price === 0) {
+    if(price > 0) player.money -= price;
+    player.weapon = weaponId;
+    pw.innerText = weaponNames[weaponId];
+    alert(`✅ ${weaponNames[weaponId]} satın alındı!`);
+  } else alert("❌ Yeterli para yok!");
+}
+
+function updateCryptoUI() {
+  document.getElementById("cryptoCoins").innerText = cryptoCoins.toFixed(4);
+  document.getElementById("btcPrice").innerText = btcPrice.toLocaleString();
+  const totalValue = Math.floor(cryptoCoins * btcPrice);
+  document.getElementById("cryptoValue").innerText = totalValue.toLocaleString();
+  const profit = totalValue - (cryptoCoins * initialBtcPrice);
+  const plEl = document.getElementById("profitLoss");
+  plEl.innerText = (profit >= 0 ? "+" : "") + profit.toLocaleString() + "$";
+  plEl.className = profit >= 0 ? "profit" : "loss";
+}
+function toggleMining() {
+  miningActive = !miningActive;
+  document.getElementById("miningStatus").innerText = miningActive ? "AÇIK" : "KAPALI";
+}
+
+function sellAllCrypto() {
+  if(cryptoCoins > 0) {
+    const earnings = Math.floor(cryptoCoins * btcPrice);
+    const profit = earnings - (cryptoCoins * initialBtcPrice);
+    player.money += earnings;
+    alert(`₿ Tüm kripto satıldı! +$${earnings.toLocaleString()} (Kâr/Zarar: ${(profit>=0?"+":"")}${profit.toLocaleString()}$)`);
+    cryptoCoins = 0;
+    initialBtcPrice = btcPrice;
+    updateCryptoUI();
+  }
+}
+
+function depositAll() {
+  if (player.money > 0) {
+    bankBalance += player.money;
+    player.money = 0;
+    alert("Tüm para bankaya yatırıldı!");
+  }
+}
+
+function withdrawAll() {
+  player.money += bankBalance;
+  bankBalance = 0;
+  alert("Bankadaki tüm para çekildi!");
+}
+
+// NPC öldürünce para düşsün
+const originalNpcKill = bullets.forEach;
+bullets.forEach = function(callback) {
+  originalNpcKill.call(this, (b, bi) => {
+    callback(b, bi);
+    npcs.forEach((n, ni) => {
+      if (hit(b, {x:n.x-10, y:n.y-10, w:20, h:30})) {
+        player.money += n.moneyDrop || 100;
+        npcs.splice(ni, 1);
+      }
+    });
+  });
+};
+
+// Update genişletildi
+const originalUpdate = update;
+update = function() {
+  originalUpdate();
+
+  // Kripto madencilik
+  if (miningActive && Date.now() - lastMineTime > 10000) {
+    cryptoCoins += 0.0005;
+    lastMineTime = Date.now();
+    if(document.getElementById('cryptoApp').style.display === 'block') updateCryptoUI();
+  }
+  if (Date.now() - lastPriceUpdate > 8000) {
+    btcPrice += (Math.random() - 0.5) * 6000;
+    btcPrice = Math.max(40000, Math.min(90000, btcPrice));
+    lastPriceUpdate = Date.now();
+    if(document.getElementById('cryptoApp').style.display === 'block') updateCryptoUI();
+  }
+
+
+  // UI
+  document.getElementById("bankBalance").innerText = bankBalance.toLocaleString();
+  pm.innerText = player.money.toLocaleString();
+  pw.innerText = weaponNames[player.weapon] || "Tabanca";
+};
+
+</script>
+</body>
+</html>
